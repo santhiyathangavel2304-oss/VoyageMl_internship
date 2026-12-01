@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive Titanic survival machine learning lab: train, test and evaluate a decision tree classifier." />
+  <title>VoyageML — Titanic Survival Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark">V</span><span>Voyage<span class="brand-light">ML</span><small>DATA SCIENCE LAB</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-link" href="#dataset"><span>▤</span> Dataset</a>
+        <a class="nav-link" href="#training"><span>⌘</span> Model training</a>
+        <a class="nav-link" href="#evaluation"><span>▦</span> Evaluation</a>
+        <a class="nav-link" href="#insights"><span>◉</span> Insights</a>
+        <a class="nav-link" href="#predict"><span>✧</span> Passenger prediction</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-card"><span class="status-dot"></span><div><strong>Browser-based ML</strong><small>No server required</small></div></div>
+        <div class="sidebar-foot">PROJECT 04 · CLASSIFICATION<br>Built for learning & experimentation</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Titanic survival classifier</b></div><div class="top-actions"><span class="live-pill"><i></i> LOCAL SESSION</span><button class="icon-btn" id="themeHint" title="Project information">ⓘ</button></div></header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy"><div class="eyebrow"><span></span> MACHINE LEARNING · CLASSIFICATION</div><h1>Predict survival.<br><em>Understand the model.</em></h1><p>Explore the Titanic passenger dataset, train a decision tree and evaluate how well it predicts survival on unseen passengers.</p><div class="hero-actions"><button class="btn btn-primary" id="trainTop">▶ &nbsp; Train model</button><a class="btn btn-secondary" href="#dataset">Explore dataset <span>↗</span></a></div></div>
+        <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="ship-icon">⚓</div><div class="hero-stat stat-a"><small>DATASET</small><b>891</b><span>passengers</span></div><div class="hero-stat stat-b"><small>MODEL</small><b>Tree</b><span>classifier</span></div><div class="hero-tag">RMS TITANIC · 1912</div></div>
+      </section>
+
+      <section class="metric-grid" aria-label="Dataset summary">
+        <article class="metric-card"><div class="metric-head"><span>PASSENGERS</span><span class="metric-icon blue">▤</span></div><strong id="passengerCount">—</strong><small id="dataStatus">Waiting for dataset</small></article>
+        <article class="metric-card"><div class="metric-head"><span>SURVIVED</span><span class="metric-icon green">↗</span></div><strong id="survivedCount">—</strong><small>Target class · 1</small></article>
+        <article class="metric-card"><div class="metric-head"><span>DID NOT SURVIVE</span><span class="metric-icon orange">↘</span></div><strong id="notSurvivedCount">—</strong><small>Target class · 0</small></article>
+        <article class="metric-card"><div class="metric-head"><span>MISSING AGE VALUES</span><span class="metric-icon purple">⌁</span></div><strong id="missingAgeCount">—</strong><small>Filled with median age</small></article>
+      </section>
+
+      <section class="panel dataset-panel" id="dataset">
+        <div class="section-heading"><div><div class="eyebrow">01 / DATA EXPLORATION</div><h2>Dataset overview</h2><p>Inspect the features used by the classifier.</p></div><div class="dataset-actions"><label class="btn btn-secondary upload-btn" for="csvUpload">↑ Upload CSV</label><input id="csvUpload" type="file" accept=".csv,text/csv" hidden><button class="btn btn-quiet" id="reloadData">↻ Reload sample</button></div></div>
+        <div class="dataset-meta"><span class="file-chip">▤ <b id="fileName">titanic.csv</b></span><span id="rowMeta">Loading dataset…</span><span class="meta-spacer"></span><span class="feature-chip">5 MODEL FEATURES</span></div>
+        <div class="table-wrap"><table><thead><tr><th>FEATURE</th><th>TYPE</th><th>DESCRIPTION</th><th>PREPROCESSING</th></tr></thead><tbody>
+          <tr><td><b>survived</b><span class="target-tag">TARGET</span></td><td>Binary</td><td>Passenger survival (0 / 1)</td><td><span class="clean-tag">Label</span></td></tr>
+          <tr><td><b>pclass</b></td><td>Numeric</td><td>Ticket class (1, 2, 3)</td><td>Kept as numeric</td></tr>
+          <tr><td><b>sex</b></td><td>Categorical</td><td>Passenger sex</td><td>Female = 1, Male = 0</td></tr>
+          <tr><td><b>age</b></td><td>Numeric</td><td>Passenger age in years</td><td>Median imputation</td></tr>
+          <tr><td><b>fare</b></td><td>Numeric</td><td>Passenger ticket fare</td><td>Kept as numeric</td></tr>
+        </tbody></table></div>
+        <div class="dataset-note"><span>ⓘ</span> Rows missing required values other than age are excluded. The target column is never used as a model feature.</div>
+      </section>
+
+      <section class="panel training-panel" id="training">
+        <div class="section-heading"><div><div class="eyebrow">02 / MODEL CONFIGURATION</div><h2>Train your classifier</h2><p>Configure the experiment and run a reproducible train/test evaluation.</p></div><span class="model-badge">DECISION TREE CLASSIFIER</span></div>
+        <div class="config-grid">
+          <div class="config-item"><label for="testSize">TEST SET SIZE</label><div class="select-wrap"><select id="testSize"><option value="0.2" selected>20% · Recommended</option><option value="0.25">25%</option><option value="0.3">30%</option></select></div><small>Stratified split preserves class balance.</small></div>
+          <div class="config-item"><label for="treeDepth">MAXIMUM TREE DEPTH</label><div class="select-wrap"><select id="treeDepth"><option value="4" selected>4 · Recommended</option><option value="2">2 · Shallow</option><option value="3">3</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="12">12 · Deep</option></select></div><small>Controls model complexity.</small></div>
+          <div class="config-item"><label for="randomSeed">RANDOM STATE</label><input id="randomSeed" type="number" value="42" min="0" max="999999"><small>Use the same seed to reproduce results.</small></div>
+        </div>
+        <div class="training-footer"><div class="split-info"><span class="split-dot train-dot"></span> <b id="trainRows">—</b> training rows <span class="split-dot test-dot"></span> <b id="testRows">—</b> test rows</div><button class="btn btn-primary" id="runTraining">▶ &nbsp; Train & evaluate</button></div>
+        <div class="progress-area" id="progressArea" hidden><div class="progress-track"><div id="progressBar"></div></div><span id="progressText">Preparing data…</span></div>
+      </section>
+
+      <section class="results-grid" id="evaluation">
+        <article class="panel result-main"><div class="section-heading compact"><div><div class="eyebrow">03 / MODEL PERFORMANCE</div><h2>Evaluation results</h2></div><span class="result-state" id="resultState">NOT TRAINED</span></div>
+          <div class="accuracy-block"><div><span class="sub-label">TEST ACCURACY</span><div class="accuracy-number" id="accuracyValue">—<small>%</small></div><p id="accuracyCaption">Train the model to see its performance.</p></div><div class="accuracy-ring" id="accuracyRing"><div><b id="ringValue">—</b><small>ACCURACY</small></div></div></div>
+          <div class="baseline-row"><div><span class="sub-label">BASELINE ACCURACY</span><b id="baselineValue">—</b></div><div class="baseline-track"><div id="baselineBar"></div><div id="modelBar"></div></div><div class="baseline-legend"><span><i class="baseline-key"></i>Baseline</span><span><i class="model-key"></i>Decision tree</span></div></div>
+        </article>
+        <article class="panel confusion-panel"><div class="section-heading compact"><div><div class="eyebrow">ERROR ANALYSIS</div><h2>Confusion matrix</h2></div></div><div class="matrix-labels"><span></span><span>PREDICTED 0</span><span>PREDICTED 1</span></div><div class="matrix-grid"><div class="actual-label">ACTUAL 0</div><div class="matrix-cell tn"><b id="tn">—</b><small>True negative</small></div><div class="matrix-cell fp"><b id="fp">—</b><small>False positive</small></div><div class="actual-label">ACTUAL 1</div><div class="matrix-cell fn"><b id="fn">—</b><small>False negative</small></div><div class="matrix-cell tp"><b id="tp">—</b><small>True positive</small></div></div><p class="matrix-foot">Rows = actual class · Columns = predicted class</p></article>
+      </section>
+
+      <section class="panel depth-panel" id="insights"><div class="section-heading"><div><div class="eyebrow">04 / GENERALIZATION</div><h2>Overfitting analysis</h2><p>Compare training and test accuracy across tree depths 1–12.</p></div><span class="chart-legend"><i class="train-key"></i> Training <i class="test-key"></i> Testing</span></div><div class="chart-area"><canvas id="depthChart" height="260" aria-label="Training and testing accuracy by tree depth"></canvas><div class="chart-empty" id="depthEmpty">Train the model to generate the depth comparison.</div></div><div class="insight-callout" id="overfitInsight"><span>✧</span><div><b>Why tree depth matters</b><p>A very shallow tree may underfit. A very deep tree can memorize training examples and perform worse on unseen passengers.</p></div></div></section>
+
+      <section class="lower-grid">
+        <article class="panel importance-panel"><div class="section-heading compact"><div><div class="eyebrow">05 / MODEL INTERPRETATION</div><h2>Feature importance</h2><p>Relative contribution to impurity reduction.</p></div></div><div id="importanceList" class="importance-list"><div class="empty-small">Feature importance appears after training.</div></div></article>
+        <article class="panel prediction-panel" id="predict"><div class="section-heading compact"><div><div class="eyebrow">06 / TRY THE MODEL</div><h2>Passenger prediction</h2><p>Enter passenger details to get a model prediction.</p></div></div>
+          <form id="predictionForm" class="prediction-form"><div class="form-field"><label for="predClass">TICKET CLASS</label><select id="predClass"><option value="1">1st Class</option><option value="2">2nd Class</option><option value="3" selected>3rd Class</option></select></div><div class="form-field"><label for="predSex">SEX</label><select id="predSex"><option value="female">Female</option><option value="male" selected>Male</option></select></div><div class="form-field"><label for="predAge">AGE</label><input id="predAge" type="number" min="0" max="100" value="28" required></div><div class="form-field"><label for="predFare">FARE (£)</label><input id="predFare" type="number" min="0" step="0.01" value="15" required></div><button class="btn btn-primary predict-btn" type="submit">Predict survival →</button></form><div id="predictionResult" class="prediction-result" hidden aria-live="polite"></div>
+        </article>
+      </section>
+
+      <section class="panel report-panel"><div><div class="eyebrow">07 / PROJECT SUMMARY</div><h2>Experiment report</h2><p>Export a concise summary of your model, evaluation and limitations.</p></div><button class="btn btn-secondary" id="downloadReport">↓ Download report</button></section>
+      <footer class="footer"><span>VOYAGEML <b>·</b> TITANIC SURVIVAL CLASSIFIER</span><span>Educational demonstration · Not a real-world survival predictor</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
